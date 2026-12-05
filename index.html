@@ -659,5 +659,7 @@ addEventListener("beforeunload", e => { if (inCorso) { e.preventDefault(); e.ret
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 window.__converti = { coda: () => coda, scelte, capacita, aggiungi, avvia };
 </script>
+<!-- Contatore anonimo di FreeShelf: solo visite e utilizzi, niente cookie né dati personali (vedi https://freeshelf-it.github.io/conta.js) -->
+<script src="/conta.js" data-app="converti-tutto" defer></script>
 </body>
 </html>

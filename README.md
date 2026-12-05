@@ -18,7 +18,7 @@ Quattro "ricette" pronte: HEIC → JPG, video più leggero per WhatsApp ed email
 
 ## Privacy
 
-La conversione avviene sul dispositivo: nessun server, nessun account, nessun cookie, nessun tracciamento. Dopo la prima visita funziona anche senza connessione.
+La conversione avviene sul dispositivo: nessun server, nessun account, nessun cookie. Contiamo solo visite e utilizzi in forma anonima (senza dati personali) per sapere quante persone aiutiamo. Dopo la prima visita funziona anche senza connessione.
 
 ## Come funziona dentro
 
