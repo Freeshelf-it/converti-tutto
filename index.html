@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Converti Tutto – Cambia formato a foto, audio e video, gratis e senza caricarli online</title>
+<meta name="description" content="Da HEIC a JPG, da MOV a MP4, dai vocali di WhatsApp a MP3, video più leggeri per email e WhatsApp. Tutto nel tuo browser: i file non vengono caricati da nessuna parte. Gratis, senza limiti e senza filigrane.">
+<meta name="theme-color" content="#1f2a33">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Converti Tutto – foto, audio e video in un altro formato">
+<meta property="og:description" content="HEIC → JPG, MOV → MP4, vocali → MP3, video più leggeri. Nel browser, senza caricare i file. Gratis e senza filigrane.">
+<meta property="og:image" content="https://freeshelf-it.github.io/converti-tutto/anteprima.jpg">
+<meta property="og:url" content="https://freeshelf-it.github.io/converti-tutto/">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Converti Tutto – foto, audio e video in un altro formato">
+<meta name="twitter:description" content="HEIC → JPG, MOV → MP4, vocali → MP3, video più leggeri. Nel browser, senza caricare i file.">
+<meta name="twitter:image" content="https://freeshelf-it.github.io/converti-tutto/anteprima.jpg">
+<script type="importmap">{ "imports": { "mediabunny": "./vendor/mediabunny.min.mjs" } }</script>
+<style>
+@font-face { font-family: "Barlow SC"; src: url("vendor/font/barlow-semi-condensed-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow SC"; src: url("vendor/font/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("vendor/font/barlow-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("vendor/font/barlow-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --pietra: #e9ebe8;
+  --pietra-scura: #dcdfdb;
+  --carta: #fbfbf9;
+  --tabellone: #1f2a33;
+  --tabellone-2: #2b3843;
+  --tabellone-riga: #3a4955;
+  --lettere: #f5f3ec;
+  --gialla: #f2c230;
+  --gialla-scura: #c99a0e;
+  --grigio: #5c666e;
+  --bordo: #c9cfcc;
+  --rosso: #c62f22;
+  --verde: #1f7a4d;
+  --testo: #1a2128;
+  --titoli: "Barlow SC", "Arial Narrow", system-ui, sans-serif;
+  --corpo: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--pietra); color: var(--testo); font: 18px/1.5 var(--corpo); overflow-x: clip; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gialla-scura); outline-offset: 2px; border-radius: 6px; }
+.nascosto { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a { color: var(--tabellone); }
+
+.contenitore { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+/* pulsanti */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .55em 1.2em; border-radius: 8px;
+  border: 2px solid var(--tabellone); background: var(--tabellone); color: var(--lettere); font-weight: 600; text-decoration: none; line-height: 1.2; }
+.btn:hover { background: var(--tabellone-2); }
+.btn.secondario { background: transparent; color: var(--tabellone); }
+.btn.secondario:hover { background: rgba(31, 42, 51, .07); }
+.btn.giallo { background: var(--gialla); border-color: var(--gialla); color: var(--tabellone); }
+.btn.giallo:hover { background: #f5cd4f; }
+.btn.piccolo { min-height: 38px; padding: .3em .8em; font-size: .92rem; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* testata */
+.testata { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+.testata .logo { display: flex; align-items: center; gap: 10px; font-family: var(--titoli); font-weight: 700; font-size: 1.35rem; color: var(--tabellone); text-decoration: none; }
+.testata .logo img { width: 36px; height: 36px; }
+.testata .scaffale { margin-left: auto; font-size: .92rem; color: var(--grigio); }
+
+/* apertura */
+.apertura { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; padding: 18px 0 34px; }
+.apertura h1 { font-family: var(--titoli); font-weight: 700; font-size: clamp(2.4rem, 5.2vw, 3.9rem); line-height: 1; margin: 0 0 .35em; color: var(--tabellone); letter-spacing: -.01em; }
+.apertura .sotto { font-size: 1.2rem; margin: 0 0 1.1em; max-width: 36ch; color: #2f3a42; }
+.apertura .garanzie { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 0; list-style: none; color: #2f3a42; font-weight: 600; font-size: .98rem; }
+.apertura .garanzie li::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--gialla); margin-right: 8px; vertical-align: 1px; }
+
+/* tabellone a palette */
+.tabellone { background: var(--tabellone); border-radius: 10px; padding: 16px 16px 18px; box-shadow: 0 24px 40px -24px rgba(16, 24, 30, .7); color: var(--lettere); }
+.tabellone .testa-tab { display: grid; grid-template-columns: 1fr auto; font-family: var(--titoli); font-weight: 500; font-size: .85rem; color: #9fb0bd; padding: 0 4px 8px; letter-spacing: .04em; }
+.riga-tab { display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid var(--tabellone-riga); }
+.palette { display: inline-flex; gap: 3px; }
+.palette span { display: inline-grid; place-items: center; width: 1.05em; height: 1.45em; background: #11181e; border-radius: 3px; font-family: var(--titoli); font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 1.75rem); line-height: 1; position: relative; overflow: hidden; color: var(--lettere); }
+.palette span::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .55); }
+.palette span.gira { animation: gira .28s ease-in; }
+@keyframes gira { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); filter: brightness(.6); } 100% { transform: rotateX(0); } }
+.freccia-tab { color: var(--gialla); font-family: var(--titoli); font-weight: 700; font-size: 1.5rem; }
+.riga-tab .tipo { justify-self: end; font-family: var(--titoli); font-weight: 500; color: #9fb0bd; font-size: .95rem; }
+
+/* zona di rilascio */
+.rilascio { border: 3px dashed var(--tabellone); border-radius: 12px; background: var(--carta); padding: 30px 20px; text-align: center; transition: background .15s, border-color .15s; }
+.rilascio.sopra { background: #fff7d6; border-color: var(--gialla-scura); }
+.rilascio h2 { font-family: var(--titoli); font-weight: 700; font-size: 1.7rem; margin: 0 0 .2em; color: var(--tabellone); }
+.rilascio p { margin: 0 0 1em; color: var(--grigio); }
+.rilascio .formati { font-size: .9rem; color: var(--grigio); margin: 1em 0 0; }
+
+/* ricette */
+.ricette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 8px; }
+.ricetta { text-align: left; border: 1.5px solid var(--bordo); background: var(--carta); border-radius: 10px; padding: 14px 14px 12px; display: grid; gap: 4px; }
+.ricetta:hover { border-color: var(--tabellone); }
+.ricetta .da-a { font-family: var(--titoli); font-weight: 700; font-size: 1.2rem; color: var(--tabellone); }
+.ricetta .da-a b { color: var(--gialla-scura); }
+.ricetta span:last-child { color: var(--grigio); font-size: .92rem; line-height: 1.35; }
+
+/* lavoro */
+.lavoro { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; margin: 26px 0; }
+.coda-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.coda-testa h2 { font-family: var(--titoli); font-weight: 700; font-size: 1.5rem; margin: 0; color: var(--tabellone); }
+.coda-testa .spazio { flex: 1; }
+.coda { background: var(--tabellone); border-radius: 10px; overflow: hidden; color: var(--lettere); }
+.voce { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--tabellone-riga); }
+.voce:first-child { border-top: 0; }
+.voce .ic { width: 40px; height: 40px; display: grid; place-items: center; background: var(--tabellone-2); border-radius: 8px; font-size: 1.2rem; }
+.voce .nome { min-width: 0; }
+.voce .nome strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voce .nome small { color: #9fb0bd; font-size: .86rem; }
+.voce .verso { font-family: var(--titoli); font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
+.voce .verso .da { color: #9fb0bd; }
+.voce .verso .a { color: var(--gialla); }
+.voce .stato { display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 150px; }
+.voce .stato small { color: #9fb0bd; font-size: .86rem; text-align: right; }
+.voce .stato .ok { color: #8fe0b3; }
+.voce .stato .male { color: #ff9b8f; }
+.voce .barra { grid-column: 2 / -1; height: 6px; background: var(--tabellone-riga); border-radius: 3px; overflow: hidden; }
+.voce .barra i { display: block; height: 100%; width: 0; background: var(--gialla); transition: width .2s; }
+.voce .togli { border: 0; background: transparent; color: #9fb0bd; width: 38px; height: 38px; border-radius: 8px; font-size: 1.3rem; }
+.voce .togli:hover { background: var(--tabellone-2); color: var(--lettere); }
+.voce .scarica { background: var(--gialla); color: var(--tabellone); border: 0; border-radius: 8px; padding: .4em .9em; font-weight: 600; min-height: 38px; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.voce .scarica:hover { background: #f5cd4f; }
+.aggiungi-altri { display: flex; justify-content: center; padding: 12px; border-top: 1px solid var(--tabellone-riga); }
+.aggiungi-altri button { background: transparent; border: 1.5px dashed #6e7f8c; color: var(--lettere); border-radius: 8px; padding: .45em 1em; min-height: 42px; }
+.aggiungi-altri button:hover { border-color: var(--gialla); }
+
+.pannello { background: var(--carta); border: 1.5px solid var(--bordo); border-radius: 10px; padding: 16px 16px 18px; position: sticky; top: 16px; }
+.pannello h3 { font-family: var(--titoli); font-weight: 700; font-size: 1.2rem; margin: 0 0 10px; color: var(--tabellone); display: flex; align-items: center; gap: 8px; }
+.gruppo { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--pietra-scura); }
+.gruppo:last-of-type { border-bottom: 0; margin-bottom: 4px; }
+.campo { margin-bottom: 10px; }
+.campo > span { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 5px; }
+.scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.scelte button { border: 1.5px solid var(--bordo); background: #fff; border-radius: 7px; padding: .3em .75em; min-height: 40px; font-weight: 600; font-size: .95rem; }
+.scelte button[aria-pressed="true"] { background: var(--tabellone); border-color: var(--tabellone); color: var(--lettere); }
+.scelte button[disabled] { opacity: .4; cursor: not-allowed; }
+.campo select { width: 100%; border: 1.5px solid var(--bordo); border-radius: 7px; padding: .45em .6em; min-height: 42px; background: #fff; }
+.nota { font-size: .86rem; color: var(--grigio); margin: 6px 0 0; line-height: 1.4; }
+.nota.attenzione { color: #8a5a00; }
+.pannello .azione { width: 100%; margin-top: 6px; min-height: 54px; font-size: 1.08rem; }
+.totale { margin-top: 10px; font-size: .92rem; color: var(--grigio); text-align: center; }
+
+/* informazioni */
+.info { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; margin: 40px 0 20px; }
+.info h2 { font-family: var(--titoli); font-weight: 700; font-size: 1.6rem; margin: 0 0 12px; color: var(--tabellone); }
+.tabella { width: 100%; border-collapse: collapse; background: var(--carta); border-radius: 10px; overflow: hidden; font-size: .96rem; }
+.tabella th, .tabella td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--pietra-scura); vertical-align: top; }
+.tabella th { background: var(--tabellone); color: var(--lettere); font-family: var(--titoli); font-weight: 500; font-size: 1rem; }
+.tabella tr:last-child td { border-bottom: 0; }
+.domande details { background: var(--carta); border-radius: 10px; padding: 0 14px; margin-bottom: 8px; border: 1.5px solid var(--bordo); }
+.domande summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.domande details p { margin: 0 0 12px; color: #2f3a42; font-size: .96rem; }
+.piede { border-top: 4px solid var(--gialla); margin-top: 40px; padding: 22px 0 40px; color: var(--grigio); font-size: .92rem; }
+.piede a { color: var(--tabellone); }
+
+.avviso { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--tabellone); color: var(--lettere); padding: .75em 1.1em; border-radius: 10px; z-index: 50; max-width: calc(100vw - 24px); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5); border-left: 6px solid var(--gialla); }
+
+@media (max-width: 900px) {
+  .apertura { grid-template-columns: 1fr; gap: 26px; }
+  .lavoro { grid-template-columns: 1fr; }
+  .pannello { position: static; order: -1; }
+  .ricette { grid-template-columns: 1fr 1fr; }
+  .info { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .testata .scaffale { display: none; }
+  .voce { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .voce .verso { grid-column: 2; font-size: 1rem; }
+  .voce .stato { grid-column: 2 / -1; justify-content: flex-start; min-width: 0; }
+  .voce .togli { grid-row: 1; grid-column: 3; }
+  .riga-tab .tipo { display: none; }
+  .ricette { grid-template-columns: 1fr; }
+  .tabella { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="contenitore">
+  <header class="testata">
+    <a class="logo" href="./"><img src="icona.svg" alt="">Converti Tutto</a>
+    <a class="scaffale" href="https://freeshelf-it.github.io/">un programma di FreeShelf</a>
+  </header>
+
+  <section class="apertura">
+    <div>
+      <h1>Foto, audio e video nel formato che ti serve.</h1>
+      <p class="sotto">Trascina i file e scegli dove devono arrivare. La conversione avviene sul tuo dispositivo: niente viene caricato online.</p>
+      <ul class="garanzie">
+        <li>Gratis, senza limiti</li><li>Nessuna filigrana</li><li>Nessun account</li><li>Funziona anche offline</li>
+      </ul>
+    </div>
+    <div class="tabellone" aria-label="Esempi di conversione: HEIC in JPG, MOV in MP4, OPUS in MP3, WAV in MP3">
+      <div class="testa-tab" aria-hidden="true"><span>Da · A</span><span>Tipo</span></div>
+      <div id="righe-tab" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section aria-label="Scegli i file">
+    <div class="rilascio" id="rilascio">
+      <h2>Trascina qui i file</h2>
+      <p>Foto, audio e video, anche tanti insieme.</p>
+      <button class="btn giallo" type="button" id="scegli">Scegli dal dispositivo</button>
+      <input type="file" id="file" multiple class="sr" accept="image/*,audio/*,video/*,.heic,.heif,.opus,.ogg,.oga,.m4a,.flac,.mkv,.mov,.wav">
+      <p class="formati">Foto: HEIC, JPG, PNG, WebP, AVIF, GIF, BMP · Audio: MP3, M4A, WAV, OGG, OPUS, FLAC · Video: MP4, MOV, WebM, MKV</p>
+    </div>
+    <div class="ricette" id="ricette">
+      <button type="button" class="ricetta" data-ricetta="heic"><span class="da-a">HEIC <b>→</b> JPG</span><span>Le foto dell'iPhone che il computer non apre</span></button>
+      <button type="button" class="ricetta" data-ricetta="leggero"><span class="da-a">Video <b>→</b> più leggero</span><span>Per mandarlo su WhatsApp o per email</span></button>
+      <button type="button" class="ricetta" data-ricetta="vocale"><span class="da-a">Vocale <b>→</b> MP3</span><span>I messaggi vocali (.opus, .ogg) che non si aprono</span></button>
+      <button type="button" class="ricetta" data-ricetta="estrai"><span class="da-a">Video <b>→</b> solo audio</span><span>La musica o il parlato di un video, in MP3</span></button>
+    </div>
+  </section>
+
+  <section class="lavoro nascosto" id="lavoro" aria-label="File da convertire">
+    <div>
+      <div class="coda-testa">
+        <h2 id="coda-titolo">File</h2>
+        <span class="spazio"></span>
+        <button class="btn secondario piccolo nascosto" type="button" id="zip">Scarica tutto (ZIP)</button>
+        <button class="btn secondario piccolo" type="button" id="svuota">Svuota</button>
+      </div>
+      <div class="coda" id="coda" aria-live="polite"></div>
+    </div>
+    <aside class="pannello" aria-label="Impostazioni">
+      <div id="impostazioni"></div>
+      <button class="btn giallo azione" type="button" id="converti">Converti</button>
+      <p class="totale" id="riepilogo"></p>
+    </aside>
+  </section>
+
+  <section class="info">
+    <div>
+      <h2>Cosa sa fare</h2>
+      <table class="tabella">
+        <thead><tr><th>Tipo</th><th>Apre</th><th>Crea</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Foto</strong></td><td>HEIC/HEIF (iPhone), JPG, PNG, WebP, AVIF, GIF, BMP, SVG</td><td>JPG, PNG, WebP · dimensioni ridotte · senza dati di posizione</td></tr>
+          <tr><td><strong>Audio</strong></td><td>MP3, M4A/AAC, WAV, OGG, OPUS (vocali), FLAC</td><td>MP3, M4A, WAV, OGG</td></tr>
+          <tr><td><strong>Video</strong></td><td>MP4, MOV (iPhone), WebM, MKV¹</td><td>MP4, WebM, solo audio MP3 · 1080p, 720p, 480p · più leggero</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">¹ Dipende dai formati che il browser sa leggere: Chrome ed Edge aprono quasi tutto, Safari e Firefox un po' meno.</p>
+    </div>
+    <div class="domande">
+      <h2>Domande</h2>
+      <details><summary>I miei file finiscono su internet?</summary><p>No. Converti Tutto è una pagina che lavora dentro il tuo browser: le foto, i vocali e i video non escono dal tuo dispositivo. Puoi anche staccare internet dopo aver aperto la pagina.</p></details>
+      <details><summary>C'è un limite di dimensione?</summary><p>Nessun limite imposto da noi. Il limite è la memoria del dispositivo: sul computer vanno bene video anche di qualche GB, sul telefono è meglio restare sotto i 500 MB.</p></details>
+      <details><summary>Perché un video ci mette tanto?</summary><p>Il lavoro lo fa il tuo dispositivo, non un server. Ridurre la risoluzione (720p) e scegliere "più leggero" rende tutto più veloce. Un minuto di video richiede di solito da pochi secondi a un minuto.</p></details>
+      <details><summary>Perde qualità?</summary><p>Ogni conversione di foto, audio o video compressi perde un po' di qualità. Con "alta" la differenza non si nota; con "più leggero" il file diventa molto più piccolo, adatto a chat ed email.</p></details>
+    </div>
+  </section>
+
+  <footer class="piede">
+    Converti Tutto è gratuito e open source (licenza MIT) · <a href="https://freeshelf-it.github.io/">FreeShelf</a> · <a href="https://github.com/Freeshelf-it/converti-tutto">Codice</a> · Usa <a href="https://mediabunny.dev/">Mediabunny</a>, <a href="https://lame.sourceforge.io/">LAME</a>, FFmpeg (encoder AAC), libheif e fflate: licenze nella cartella <a href="vendor/LICENZE.txt">vendor</a>.
+  </footer>
+</div>
+
+<div class="avviso nascosto" id="avviso" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* ============================================================
+   Converti Tutto – FreeShelf (licenza MIT)
+   Foto: canvas del browser (+ libheif per HEIC).
+   Audio e video: Mediabunny con i codec del browser (WebCodecs),
+   più LAME per l'MP3 e FFmpeg-AAC quando il browser non ha l'AAC.
+   ============================================================ */
+const $ = s => document.querySelector(s);
+class Problema extends Error {} // errori spiegati in italiano, da mostrare così come sono
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const riduciMoto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- tabellone ---------- */
+const COPPIE = [["HEIC", "JPG", "Foto"], ["MOV", "MP4", "Video"], ["OPUS", "MP3", "Audio"], ["WAV", "MP3", "Audio"]];
+const ALTRE = [["PNG", "WEBP", "Foto"], ["MP4", "MP3", "Audio"], ["WEBM", "MP4", "Video"], ["M4A", "MP3", "Audio"], ["JPG", "WEBP", "Foto"], ["FLAC", "MP3", "Audio"], ["MKV", "MP4", "Video"]];
+const pad = t => t.padEnd(4, " ").slice(0, 4);
+function rigaTab(i) {
+  const r = document.createElement("div"); r.className = "riga-tab";
+  r.innerHTML = `<span class="palette" data-l="da"></span><span class="freccia-tab">→</span><span class="palette" data-l="a"></span><span class="tipo"></span>`;
+  for (const k of ["da", "a"]) for (let j = 0; j < 4; j++) r.querySelector(`[data-l=${k}]`).appendChild(document.createElement("span"));
+  return r;
+}
+function scriviRiga(r, [da, a, tipo], anima) {
+  const lettere = [...pad(da)].map((c, j) => [r.querySelectorAll("[data-l=da] span")[j], c]).concat([...pad(a)].map((c, j) => [r.querySelectorAll("[data-l=a] span")[j], c]));
+  lettere.forEach(([el, c], j) => {
+    if (el.textContent === c) return;
+    if (!anima) { el.textContent = c; return; }
+    setTimeout(() => { el.classList.remove("gira"); void el.offsetWidth; el.classList.add("gira"); setTimeout(() => el.textContent = c, 130); }, j * 45);
+  });
+  r.querySelector(".tipo").textContent = tipo;
+}
+const righe = COPPIE.map((c, i) => { const r = rigaTab(i); $("#righe-tab").appendChild(r); scriviRiga(r, ["", "", ""], false); return r; });
+righe.forEach((r, i) => setTimeout(() => scriviRiga(r, COPPIE[i], !riduciMoto), riduciMoto ? 0 : 250 + i * 320));
+if (!riduciMoto) {
+  let k = 0;
+  setInterval(() => { if (document.hidden) return; scriviRiga(righe[0], ALTRE[k % ALTRE.length], true); k++; }, 3800);
+}
+
+/* ---------- tipi di file ---------- */
+const EST = {
+  foto: ["jpg", "jpeg", "png", "webp", "avif", "gif", "bmp", "heic", "heif", "svg", "jfif"],
+  audio: ["mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "weba"],
+  video: ["mp4", "mov", "m4v", "webm", "mkv", "3gp"]
+};
+const estensione = n => (n.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+function tipoDi(f) {
+  const e = estensione(f.name);
+  for (const [t, l] of Object.entries(EST)) if (l.includes(e)) return t;
+  if (f.type.startsWith("image/")) return "foto";
+  if (f.type.startsWith("audio/")) return "audio";
+  if (f.type.startsWith("video/")) return "video";
+  return null;
+}
+const ICONE = { foto: "🖼️", audio: "🎵", video: "🎬" };
+function peso(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1024 * 1024) return Math.round(b / 1024) + " kB";
+  if (b < 1024 ** 3) return (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0).replace(".", ",") + " MB";
+  return (b / 1024 ** 3).toFixed(2).replace(".", ",") + " GB";
+}
+
+/* ---------- impostazioni ---------- */
+const scelte = {
+  foto: { formato: "jpg", qualita: "buona", lato: 0 },
+  audio: { formato: "mp3", qualita: "buona" },
+  video: { formato: "mp4", qualita: "buona", altezza: 0 }
+};
+const FORMATI = {
+  foto: [["jpg", "JPG"], ["png", "PNG"], ["webp", "WebP"]],
+  audio: [["mp3", "MP3"], ["m4a", "M4A"], ["wav", "WAV"], ["ogg", "OGG"]],
+  video: [["mp4", "MP4"], ["webm", "WebM"], ["mp3", "Solo audio MP3"]]
+};
+const QUALITA = [["alta", "Alta"], ["buona", "Buona"], ["leggera", "Più leggero"]];
+const capacita = { avif: null, h264: null, vp9: null, aacNativo: null, opus: null };
+
+async function controllaAvif() {
+  if (capacita.avif !== null) return;
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 2;
+    const b = await new Promise(r => c.toBlob(r, "image/avif", .5));
+    capacita.avif = !!b && b.type === "image/avif";
+  } catch (e) { capacita.avif = false; }
+}
+
+let MB = null;
+async function caricaMotore() {
+  if (MB) return MB;
+  MB = await import("mediabunny");
+  const { registerMp3Encoder } = await import("./vendor/mp3-encoder.min.mjs");
+  registerMp3Encoder();
+  capacita.aacNativo = await MB.canEncodeAudio("aac");
+  if (!capacita.aacNativo) { const { registerAacEncoder } = await import("./vendor/aac-encoder.min.mjs"); registerAacEncoder(); }
+  capacita.h264 = await MB.canEncodeVideo("avc", { width: 1280, height: 720 });
+  capacita.vp9 = await MB.canEncodeVideo("vp9", { width: 1280, height: 720 });
+  capacita.opus = await MB.canEncodeAudio("opus");
+  return MB;
+}
+
+function bottoni(nome, voci, valore, disattivi = {}) {
+  return `<div class="scelte" role="group" data-imp="${nome}">${voci.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(valore)}" ${disattivi[v] ? `disabled title="${esc(disattivi[v])}"` : ""}>${t}</button>`).join("")}</div>`;
+}
+function disegnaImpostazioni() {
+  const tipi = new Set(coda.filter(v => v.stato !== "fatto").map(v => v.tipo));
+  if (!tipi.size) coda.forEach(v => tipi.add(v.tipo));
+  let h = "";
+  if (tipi.has("foto")) {
+    const s = scelte.foto;
+    h += `<div class="gruppo"><h3>${ICONE.foto} Foto</h3>
+      <div class="campo"><span>Trasforma in</span>${bottoni("foto.formato", FORMATI.foto, s.formato, {})}</div>
+      ${s.formato === "png" ? "" : `<div class="campo"><span>Qualità</span>${bottoni("foto.qualita", QUALITA, s.qualita)}</div>`}
+      <div class="campo"><span>Dimensione</span><select data-sel="foto.lato">
+        ${[[0, "Come l'originale"], [3840, "Lato lungo max 3840 px (4K)"], [2048, "Lato lungo max 2048 px"], [1600, "Lato lungo max 1600 px (web e email)"], [1080, "Lato lungo max 1080 px (social)"], [800, "Lato lungo max 800 px (leggerissima)"]].map(([v, t]) => `<option value="${v}" ${+s.lato === v ? "selected" : ""}>${t}</option>`).join("")}
+      </select></div>
+      <p class="nota">I dati nascosti della foto (posizione GPS, modello del telefono) vengono tolti.</p></div>`;
+  }
+  if (tipi.has("audio")) {
+    const s = scelte.audio;
+    h += `<div class="gruppo"><h3>${ICONE.audio} Audio</h3>
+      <div class="campo"><span>Trasforma in</span>${bottoni("audio.formato", FORMATI.audio, s.formato)}</div>
+      ${s.formato === "wav" ? `<p class="nota">WAV non è compresso: il file sarà grande ma senza perdite.</p>` : `<div class="campo"><span>Qualità</span>${bottoni("audio.qualita", QUALITA, s.qualita)}</div>`}
+    </div>`;
+  }
+  if (tipi.has("video")) {
+    const s = scelte.video;
+    const dis = {};
+    if (capacita.h264 === false) dis.mp4 = "Questo browser non sa creare MP4: usa Chrome o Edge, oppure scegli WebM";
+    if (capacita.vp9 === false) dis.webm = "Questo browser non sa creare WebM";
+    h += `<div class="gruppo"><h3>${ICONE.video} Video</h3>
+      <div class="campo"><span>Trasforma in</span>${bottoni("video.formato", FORMATI.video, s.formato, dis)}</div>
+      ${s.formato === "mp3" ? `<p class="nota">Tiene solo l'audio del video, in MP3.</p>` : `
+      <div class="campo"><span>Risoluzione</span>${bottoni("video.altezza", [[0, "Originale"], [1080, "1080p"], [720, "720p"], [480, "480p"]], s.altezza)}</div>
+      <div class="campo"><span>Qualità</span>${bottoni("video.qualita", QUALITA, s.qualita)}</div>
+      <p class="nota">${s.formato === "mp4" ? "MP4 si apre ovunque: telefoni, WhatsApp, TV, PowerPoint." : "WebM è ottimo per il web; alcuni telefoni e TV non lo aprono."}</p>`}
+    </div>`;
+  }
+  $("#impostazioni").innerHTML = h;
+  $$("#impostazioni [data-imp] button").forEach(b => b.onclick = () => {
+    const [t, k] = b.parentElement.dataset.imp.split(".");
+    const v = b.dataset.v; scelte[t][k] = isNaN(+v) ? v : +v;
+    salvaScelte(); disegnaImpostazioni(); aggiornaCoda();
+  });
+  $$("#impostazioni [data-sel]").forEach(s => s.onchange = () => { const [t, k] = s.dataset.sel.split("."); scelte[t][k] = +s.value; salvaScelte(); });
+}
+function salvaScelte() { try { localStorage.setItem("converti-tutto-scelte", JSON.stringify(scelte)); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem("converti-tutto-scelte")); if (s) for (const t of Object.keys(scelte)) Object.assign(scelte[t], s[t] || {}); } catch (e) {}
+
+/* ---------- coda ---------- */
+let coda = [];
+let inCorso = false, fermato = false, conversioneAttiva = null;
+let idProg = 0;
+function estensioneUscita(v) {
+  if (v.tipo === "foto") return scelte.foto.formato === "jpg" ? "jpg" : scelte.foto.formato;
+  if (v.tipo === "audio") return scelte.audio.formato;
+  return scelte.video.formato;
+}
+function aggiungi(files) {
+  const scartati = [];
+  for (const f of files) {
+    const tipo = tipoDi(f);
+    if (!tipo) { scartati.push(f.name); continue; }
+    coda.push({ id: ++idProg, file: f, tipo, stato: "attesa", progresso: 0 });
+  }
+  if (scartati.length) avviso(`Non so convertire: ${scartati.slice(0, 3).join(", ")}${scartati.length > 3 ? "…" : ""}`);
+  if (!coda.length) return;
+  $("#lavoro").classList.remove("nascosto");
+  if (coda.some(v => v.tipo !== "foto")) caricaMotore().then(() => disegnaImpostazioni()).catch(() => {});
+  if (coda.some(v => v.tipo === "foto")) controllaAvif().then(() => disegnaImpostazioni());
+  disegnaImpostazioni(); aggiornaCoda();
+  $("#lavoro").scrollIntoView({ behavior: riduciMoto ? "auto" : "smooth", block: "start" });
+}
+function aggiornaCoda() {
+  const el = $("#coda");
+  el.innerHTML = coda.map(v => {
+    const da = estensione(v.file.name).toUpperCase() || v.tipo;
+    const a = (v.stato === "fatto" ? v.estUscita : estensioneUscita(v)).toUpperCase();
+    let stato = "";
+    if (v.stato === "attesa") stato = `<small>In attesa</small>`;
+    if (v.stato === "lavoro") stato = `<small>${v.progresso ? Math.round(v.progresso * 100) + "%" : "Preparo…"}</small>`;
+    if (v.stato === "fatto") {
+      const d = Math.round((1 - v.uscita.size / v.file.size) * 100);
+      stato = `<small class="${d > 2 ? "ok" : ""}">${peso(v.uscita.size)}${d > 2 ? ` · −${d}%` : d < -2 ? ` · +${-d}%` : ""}</small><a class="scarica" href="${v.url}" download="${esc(v.nomeUscita)}">Scarica</a>`;
+    }
+    if (v.stato === "errore") stato = `<small class="male">${esc(v.errore)}</small>`;
+    return `<div class="voce" data-id="${v.id}">
+      <span class="ic" aria-hidden="true">${ICONE[v.tipo]}</span>
+      <span class="nome"><strong title="${esc(v.file.name)}">${esc(v.file.name)}</strong><small>${peso(v.file.size)}</small></span>
+      <span class="verso"><span class="da">${esc(da)}</span> → <span class="a">${esc(a === "MP3" && v.tipo === "video" ? "MP3" : a)}</span></span>
+      <span class="stato">${stato}${v.stato !== "lavoro" ? `<button class="togli" type="button" data-togli="${v.id}" aria-label="Togli ${esc(v.file.name)}">×</button>` : ""}</span>
+      ${v.stato === "lavoro" ? `<span class="barra"><i style="width:${Math.round(v.progresso * 100)}%"></i></span>` : ""}
+    </div>`;
+  }).join("") + `<div class="aggiungi-altri"><button type="button" id="altri">+ Aggiungi altri file</button></div>`;
+  $("#altri").onclick = () => $("#file").click();
+  el.querySelectorAll("[data-togli]").forEach(b => b.onclick = () => {
+    const v = coda.find(x => x.id === +b.dataset.togli);
+    if (v.url) URL.revokeObjectURL(v.url);
+    coda = coda.filter(x => x !== v);
+    if (!coda.length) $("#lavoro").classList.add("nascosto");
+    disegnaImpostazioni(); aggiornaCoda();
+  });
+  const daFare = coda.filter(v => v.stato === "attesa" || v.stato === "errore").length;
+  const fatti = coda.filter(v => v.stato === "fatto");
+  $("#coda-titolo").textContent = coda.length === 1 ? "1 file" : `${coda.length} file`;
+  const b = $("#converti");
+  if (inCorso) { b.textContent = "Ferma"; b.classList.remove("giallo"); b.disabled = false; }
+  else { b.classList.add("giallo"); b.textContent = daFare ? (daFare === 1 ? "Converti il file" : `Converti ${daFare} file`) : "Converti di nuovo con queste impostazioni"; b.disabled = !coda.length; }
+  $("#zip").classList.toggle("nascosto", fatti.length < 2 || inCorso);
+  const prima = fatti.reduce((a, v) => a + v.file.size, 0), dopo = fatti.reduce((a, v) => a + v.uscita.size, 0);
+  $("#riepilogo").textContent = fatti.length ? `${fatti.length} pronti · ${peso(prima)} → ${peso(dopo)}` : "I file restano sul tuo dispositivo.";
+}
+function aggiornaVoce(v) {
+  const r = document.querySelector(`.voce[data-id="${v.id}"]`);
+  if (!r) return;
+  const i = r.querySelector(".barra i"); if (i) i.style.width = Math.round(v.progresso * 100) + "%";
+  const s = r.querySelector(".stato small"); if (s) s.textContent = v.progresso ? Math.round(v.progresso * 100) + "%" : "Preparo…";
+}
+
+/* ---------- conversione foto ---------- */
+const QF = { alta: .92, buona: .82, leggera: .68 };
+async function convertiFoto(v) {
+  const s = scelte.foto, f = v.file;
+  const est = estensione(f.name);
+  let bmp;
+  try { bmp = await createImageBitmap(f); }
+  catch (e) {
+    if (["heic", "heif"].includes(est) || /heic|heif/.test(f.type)) {
+      v.progresso = .1; aggiornaVoce(v);
+      const { heicTo } = await import("./vendor/heic-to.min.js");
+      bmp = await heicTo({ blob: f, type: "bitmap" });
+    } else if (est === "svg" || f.type === "image/svg+xml") {
+      const url = URL.createObjectURL(f);
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.naturalWidth || 1024; c.height = img.naturalHeight || 1024;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      bmp = await createImageBitmap(c);
+    } else throw new Problema("Questa foto non si apre in questo browser");
+  }
+  let w = bmp.width, h = bmp.height;
+  if (s.lato && Math.max(w, h) > s.lato) { const k = s.lato / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const tipo = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif" }[s.formato];
+  if (tipo === "image/jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); } // il JPG non ha trasparenza
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close && bmp.close();
+  v.progresso = .6; aggiornaVoce(v);
+  const blob = await new Promise(r => c.toBlob(r, tipo, s.formato === "png" ? undefined : QF[s.qualita]));
+  if (!blob || blob.type !== tipo) throw new Problema(`Questo browser non sa creare ${s.formato.toUpperCase()}`);
+  return { blob, est: s.formato };
+}
+
+/* ---------- conversione audio e video ---------- */
+const BITRATE = { mp3: { alta: 256e3, buona: 160e3, leggera: 96e3 }, m4a: { alta: 256e3, buona: 160e3, leggera: 96e3 }, ogg: { alta: 160e3, buona: 112e3, leggera: 64e3 } };
+async function convertiMedia(v) {
+  const M = await caricaMotore();
+  const input = new M.Input({ source: new M.BlobSource(v.file), formats: M.ALL_FORMATS });
+  let formato, opzioni = {}, est;
+  if (v.tipo === "audio" || (v.tipo === "video" && scelte.video.formato === "mp3")) {
+    const s = v.tipo === "audio" ? scelte.audio : { formato: "mp3", qualita: "buona" };
+    est = s.formato;
+    if (est === "mp3") { formato = new M.Mp3OutputFormat(); opzioni.audio = { codec: "mp3", bitrate: BITRATE.mp3[s.qualita] }; }
+    if (est === "m4a") { formato = new M.Mp4OutputFormat(); opzioni.audio = { codec: "aac", bitrate: BITRATE.m4a[s.qualita] }; }
+    if (est === "ogg") { formato = new M.OggOutputFormat(); opzioni.audio = { codec: "opus", bitrate: BITRATE.ogg[s.qualita], sampleRate: 48000 }; }
+    if (est === "wav") { formato = new M.WavOutputFormat(); opzioni.audio = { codec: "pcm-s16" }; }
+    opzioni.video = { discard: true };
+    opzioni.audio.forceTranscode = true;
+  } else {
+    const s = scelte.video;
+    est = s.formato;
+    const vt = await input.getPrimaryVideoTrack();
+    if (!vt) throw new Problema("Nel file non c'è video");
+    if (!(await vt.canDecode())) throw new Problema("Questo browser non sa leggere questo video: prova con Chrome o Edge");
+    const W = vt.displayWidth, H = vt.displayHeight;
+    let w = W, h = H;
+    if (s.altezza && Math.min(W, H) > s.altezza) { const k = s.altezza / Math.min(W, H); w = W * k; h = H * k; }
+    w = Math.max(2, Math.round(w / 2) * 2); h = Math.max(2, Math.round(h / 2) * 2); // i codec vogliono misure pari
+    const qv = { alta: M.QUALITY_HIGH, buona: M.QUALITY_MEDIUM, leggera: M.QUALITY_LOW }[s.qualita];
+    const qa = { alta: 192e3, buona: 128e3, leggera: 96e3 }[s.qualita];
+    if (est === "mp4") { formato = new M.Mp4OutputFormat({ fastStart: "in-memory" }); opzioni.video = { codec: "avc", width: w, height: h, fit: "fill", bitrate: qv, forceTranscode: true }; opzioni.audio = { codec: "aac", bitrate: qa, forceTranscode: true }; }
+    if (est === "webm") { formato = new M.WebMOutputFormat(); opzioni.video = { codec: "vp9", width: w, height: h, fit: "fill", bitrate: qv, forceTranscode: true }; opzioni.audio = { codec: "opus", bitrate: qa, forceTranscode: true }; }
+  }
+  const output = new M.Output({ format: formato, target: new M.BufferTarget() });
+  const conv = await M.Conversion.init({ input, output, ...opzioni, showWarnings: false });
+  if (!conv.isValid) {
+    const motivi = conv.discardedTracks.map(d => d.reason);
+    if (motivi.includes("undecodable_source_codec")) throw new Problema("Questo browser non sa leggere questo file: prova con Chrome o Edge");
+    if (motivi.some(m => /encod/.test(m))) throw new Problema("Questo browser non sa creare questo formato: scegline un altro");
+    if (v.tipo !== "foto" && motivi.length && est !== "mp4" && est !== "webm") throw new Problema("Nel file non c'è audio");
+    throw new Problema("Questo file non si può convertire");
+  }
+  conv.onProgress = p => { v.progresso = p; aggiornaVoce(v); };
+  conversioneAttiva = conv;
+  try { await conv.execute(); }
+  finally { conversioneAttiva = null; }
+  const mime = { mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg", mp4: "video/mp4", webm: "video/webm" }[est];
+  return { blob: new Blob([output.target.buffer], { type: mime }), est };
+}
+
+function nomeUscita(v, est) {
+  const base = v.file.name.replace(/\.[^.]+$/, "") || "file";
+  let nome = `${base}.${est}`;
+  if (nome.toLowerCase() === v.file.name.toLowerCase()) nome = `${base}-convertito.${est}`;
+  const usati = new Set(coda.filter(x => x !== v && x.nomeUscita).map(x => x.nomeUscita.toLowerCase()));
+  for (let n = 2; usati.has(nome.toLowerCase()); n++) nome = `${base}-${n}.${est}`;
+  return nome;
+}
+
+async function avvia() {
+  if (inCorso) { fermato = true; if (conversioneAttiva) conversioneAttiva.cancel(); return; }
+  if (!coda.some(v => v.stato === "attesa" || v.stato === "errore")) {
+    // tutto già fatto: si riconverte con le impostazioni nuove
+    coda.forEach(v => { if (v.url) URL.revokeObjectURL(v.url); v.url = null; v.nomeUscita = null; v.stato = "attesa"; });
+  }
+  inCorso = true; fermato = false; aggiornaCoda();
+  for (const v of coda) {
+    if (fermato) break;
+    if (v.stato !== "attesa" && v.stato !== "errore") continue;
+    v.stato = "lavoro"; v.progresso = 0; v.errore = ""; aggiornaCoda();
+    try {
+      const r = v.tipo === "foto" ? await convertiFoto(v) : await convertiMedia(v);
+      if (fermato && v.tipo !== "foto") throw new Problema("Fermato");
+      v.uscita = r.blob; v.estUscita = r.est; v.nomeUscita = nomeUscita(v, r.est);
+      if (v.url) URL.revokeObjectURL(v.url);
+      v.url = URL.createObjectURL(r.blob);
+      v.stato = "fatto";
+    } catch (e) {
+      v.stato = fermato ? "attesa" : "errore";
+      v.errore = e instanceof Problema ? e.message : "Non riuscito: prova un altro formato o un altro browser";
+      if (fermato) v.errore = "";
+      console.warn(e);
+    }
+    aggiornaCoda();
+  }
+  inCorso = false; aggiornaCoda();
+  const fatti = coda.filter(v => v.stato === "fatto").length;
+  if (!fermato && fatti) avviso(fatti === 1 ? "Fatto: premi Scarica." : `Fatto: ${fatti} file pronti.`);
+}
+$("#converti").onclick = avvia;
+$("#svuota").onclick = () => {
+  if (inCorso) { fermato = true; if (conversioneAttiva) conversioneAttiva.cancel(); }
+  coda.forEach(v => v.url && URL.revokeObjectURL(v.url)); coda = [];
+  $("#lavoro").classList.add("nascosto"); aggiornaCoda();
+};
+$("#zip").onclick = async () => {
+  const { zip } = await import("./vendor/fflate.mjs");
+  const dati = {};
+  for (const v of coda.filter(x => x.stato === "fatto")) dati[v.nomeUscita] = [new Uint8Array(await v.uscita.arrayBuffer()), { level: 0 }];
+  zip(dati, (err, out) => {
+    if (err) { avviso("Non riesco a creare lo ZIP: scarica i file uno alla volta."); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/zip" }));
+    a.download = "converti-tutto.zip"; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  });
+};
+
+/* ---------- ingresso dei file ---------- */
+$("#scegli").onclick = () => $("#file").click();
+$("#file").onchange = e => { aggiungi([...e.target.files]); e.target.value = ""; };
+const zona = $("#rilascio");
+let trascina = 0;
+document.addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { trascina++; zona.classList.add("sopra"); } });
+document.addEventListener("dragleave", () => { trascina = Math.max(0, trascina - 1); if (!trascina) zona.classList.remove("sopra"); });
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); trascina = 0; zona.classList.remove("sopra"); if (e.dataTransfer.files.length) aggiungi([...e.dataTransfer.files]); });
+document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) aggiungi(f); });
+
+$$(".ricetta").forEach(b => b.onclick = () => {
+  const r = b.dataset.ricetta;
+  if (r === "heic") Object.assign(scelte.foto, { formato: "jpg", qualita: "alta", lato: 0 });
+  if (r === "leggero") Object.assign(scelte.video, { formato: "mp4", qualita: "leggera", altezza: 720 });
+  if (r === "vocale") Object.assign(scelte.audio, { formato: "mp3", qualita: "buona" });
+  if (r === "estrai") Object.assign(scelte.video, { formato: "mp3" });
+  salvaScelte();
+  const acc = { heic: "image/*,.heic,.heif", leggero: "video/*,.mov,.mkv", vocale: "audio/*,.opus,.ogg,.oga,.m4a", estrai: "video/*,.mov,.mkv" }[r];
+  const inp = $("#file"); const prima = inp.accept; inp.accept = acc; inp.click(); setTimeout(() => inp.accept = prima, 1000);
+  if (coda.length) { disegnaImpostazioni(); aggiornaCoda(); }
+});
+
+let timer;
+function avviso(t) { const a = $("#avviso"); a.textContent = t; a.classList.remove("nascosto"); clearTimeout(timer); timer = setTimeout(() => a.classList.add("nascosto"), 4500); }
+addEventListener("beforeunload", e => { if (inCorso) { e.preventDefault(); e.returnValue = ""; } });
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__converti = { coda: () => coda, scelte, capacita, aggiungi, avvia };
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Converti Tutto",
+  "short_name": "Converti Tutto",
+  "description": "Cambia formato a foto, audio e video senza caricarli online. Gratis.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9ebe8",
+  "theme_color": "#1f2a33",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
